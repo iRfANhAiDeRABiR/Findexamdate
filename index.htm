@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exam Schedule Finder</title>
+  <style>
+  /* Light mode overrides */
+  body.light {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #1a202c;
+  }
+  body.light .card-glass {
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  }
+  body.light .text-slate-100 { color: #1a202c !important; }
+  body.light .text-slate-300,
+  body.light .text-slate-400 { color: #4a5568 !important; }
+  body.light .text-white { color: #1a202c !important; }
+  body.light .text-blue-400 { color: #3b82f6 !important; }
+  body.light .text-emerald-400 { color: #059669 !important; }
+  body.light .placeholder-slate-400::placeholder { color: #64748b !important; }
+  body.light .bg-slate-950\/40,
+  body.light .bg-slate-950\/50,
+  body.light .bg-slate-950\/60 { background: rgba(247, 250, 252, 0.95) !important; }
+  body.light .border-white\/10,
+  body.light .border-white\/15,
+  body.light .border-white\/20,
+  body.light .border-white\/5 { border-color: rgba(0, 0, 0, 0.08) !important; }
+  body.light table thead { color: #4a5568 !important; }
+  body.light .btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+  body.light .btn-danger { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+  body.light .btn-success { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+  body.light .text-slate-200 { color: #1e293b !important; }
+
+  /* Theme toggle for light mode */
+  body.light .theme-icon-dark {
+    background: #3b82f6;
+    color: white;
+  }
+  body.light .theme-icon-light {
+    background: white;
+    color: #3b82f6;
+  }
+
+  .exporting .export-hide { display: none !important; }
+
+  /* Modern Glassmorphism & Gradients */
+  body {
+    background: linear-gradient(135deg, #1e3a8a 0%, #7c3aed 50%, #ec4899 100%);
+    background-attachment: fixed;
+  }
+
+  .card-glass {
+    background: rgba(30, 41, 59, 0.7);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    transition: all 0.3s ease;
+  }
+
+  .card-glass:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 48px rgba(0, 0, 0, 0.4);
+  }
+
+  /* Modern Input Styling */
+  input[type="text"] {
+    transition: all 0.3s ease;
+  }
+
+  input[type="text"]:focus {
+    transform: scale(1.02);
+  }
+
+  /* Button Gradients */
+  .btn-primary {
+    background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+    transition: all 0.3s ease;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(59, 130, 246, 0.4);
+  }
+
+  .btn-success {
+    background: linear-gradient(135deg, #10b981 0%, #14b8a6 100%);
+    transition: all 0.3s ease;
+  }
+
+  .btn-success:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(16, 185, 129, 0.4);
+  }
+
+  .btn-danger {
+    background: linear-gradient(135deg, #ef4444 0%, #ec4899 100%);
+    transition: all 0.3s ease;
+  }
+
+  .btn-danger:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(239, 68, 68, 0.4);
+  }
+
+  /* Link Button Style */
+  .btn-link {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-flex;
+  }
+
+  .btn-link:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(16, 185, 129, 0.4);
+  }
+
+  /* Upload Area Animation */
+  .upload-area {
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .upload-area::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(59, 130, 246, 0.1);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+  }
+
+  .upload-area:hover::before {
+    width: 300px;
+    height: 300px;
+  }
+
+  .upload-area:hover {
+    border-color: rgba(59, 130, 246, 0.5);
+    background: rgba(59, 130, 246, 0.05);
+  }
+
+  /* Table Modern Styling */
+  table tr {
+    transition: all 0.2s ease;
+  }
+
+  table tbody tr:hover {
+    background: rgba(59, 130, 246, 0.1);
+    transform: scale(1.01);
+  }
+
+  /* Theme Toggle Styling - Blue Style */
+  .theme-toggle-wrapper {
+    display: flex;
+    gap: 0.5rem;
+    background: white;
+    padding: 0.25rem;
+    border-radius: 2rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  }
+
+  .theme-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 1.25rem;
+  }
+
+  .theme-icon-light {
+    background: white;
+    color: #64748b;
+  }
+
+  .theme-icon-dark {
+    background: #3b82f6;
+    color: white;
+    box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+  }
+
+  .theme-icon:hover {
+    transform: scale(1.1);
+  }
+
+  /* Smooth Page Load Animation */
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .animate-fade-in {
+    animation: fadeInUp 0.6s ease-out;
+  }
+
+  /* Pulse Animation for Status */
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+  }
+
+  .status-pulse {
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  /* Modern Scrollbar */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.1);
+    border-radius: 10px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+    border-radius: 10px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+  }
+</style>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+</head>
+
+<body class="min-h-screen">
+  <div class="mx-auto max-w-6xl px-4 py-10">
+    <header class="mb-8 animate-fade-in">
+  <!-- Top Row: Title and Controls -->
+  <div class="flex items-start justify-between gap-4 mb-4">
+    <div>
+      <h1 class="text-4xl font-bold tracking-tight text-white drop-shadow-lg">
+        📚 Exam Schedule Finder
+      </h1>
+      <p class="mt-3 text-lg text-white/90 drop-shadow" id="subtitleText">
+        Upload Excel → Search → Add → Download JPG
+      </p>
+    </div>
+
+    <!-- Theme Toggle - Blue Style -->
+    <div class="theme-toggle-wrapper">
+      <div class="theme-icon theme-icon-light" id="lightIcon" title="Light mode">
+        ☀️
+      </div>
+      <div class="theme-icon theme-icon-dark" id="darkIcon" title="Dark mode">
+        🌙
+      </div>
+    </div>
+  </div>
+
+  <!-- UIU Notice Button -->
+  <div class="flex justify-center">
+    <a href="https://www.uiu.ac.bd/notice/" target="_blank" 
+       class="btn-link px-6 py-3 rounded-xl font-medium text-white shadow-lg items-center gap-2">
+      🔗 UIU Notices (Download Exam Schedule)
+    </a>
+  </div>
+</header>
+
+
+    <!-- Upload + Search -->
+    <div class="grid gap-6 md:grid-cols-2 animate-fade-in" style="animation-delay: 0.1s;">
+      <div class="card-glass rounded-3xl p-7">
+        <h2 class="text-xl font-semibold text-white flex items-center gap-2">
+          <span>📤</span> Upload Excel
+        </h2>
+
+        <label class="upload-area mt-5 flex cursor-pointer items-center justify-center rounded-2xl border-2 border-dashed border-white/20 bg-slate-950/40 px-4 py-12 text-center">
+          <input id="fileInput" type="file" accept=".xlsx,.xls" class="hidden" />
+          <div>
+            <div class="text-lg text-slate-200 font-medium">Click to choose file</div>
+            <div id="fileName" class="mt-3 text-sm text-slate-400">No file selected</div>
+          </div>
+        </label>
+
+        <div class="mt-5 text-sm text-slate-300 status-pulse" id="statusText">Waiting for file…</div>
+      </div>
+
+      <div class="card-glass rounded-3xl p-7">
+        <h2 class="text-xl font-semibold text-white flex items-center gap-2">
+          <span>🔍</span> Search
+        </h2>
+
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="Type course title or code..."
+          class="mt-5 w-full rounded-2xl bg-slate-950/50 px-5 py-4 text-white placeholder-slate-400 outline-none ring-2 ring-white/10 focus:ring-2 focus:ring-blue-400 disabled:opacity-50 shadow-inner"
+          disabled
+        />
+
+        <div class="mt-5 flex justify-between text-sm text-slate-300 items-center">
+          <div class="font-medium">
+            Rows loaded: <span id="rowsCount" class="text-blue-400 font-bold text-base">0</span>
+          </div>
+          <button id="clearBtn" disabled
+  class="btn-danger px-5 py-2.5 rounded-xl font-medium text-white shadow-lg disabled:opacity-50 disabled:cursor-not-allowed">
+  Clear
+</button>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================= -->
+    <!-- ADDED COURSES FIRST -->
+    <!-- ======================= -->
+    <section class="mt-10 card-glass rounded-3xl p-7 animate-fade-in" style="animation-delay: 0.2s;">
+      <div class="flex flex-wrap justify-between items-center gap-3">
+        <h2 class="text-xl font-semibold text-white flex items-center gap-2">
+          <span>✅</span> Added Courses
+        </h2>
+        <div class="flex items-center gap-3">
+          <button id="clearAddedBtn" disabled
+  class="btn-danger px-5 py-2.5 rounded-xl font-medium text-white shadow-lg disabled:opacity-50 disabled:cursor-not-allowed">
+  Clear All
+</button>
+
+          <button id="downloadJpgBtn" disabled class="btn-success px-6 py-2.5 rounded-xl font-medium text-white shadow-lg disabled:opacity-50 disabled:cursor-not-allowed">
+            📥 Download JPG
+          </button>
+        </div>
+      </div>
+
+      <!-- ✅ This single block is shown on screen AND captured -->
+      <div id="captureBlock" class="mt-6 rounded-2xl bg-slate-950/60 p-7 ring-1 ring-white/10 shadow-inner">
+        <div class="text-center">
+          <div class="text-2xl font-bold text-white">Exam Schedule (Selected)</div>
+          <div class="mt-2 text-base text-slate-300">Generated from your added courses</div>
+        </div>
+
+        <div class="mt-7 overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="text-slate-300">
+              <tr class="border-b-2 border-white/20">
+                <th class="px-4 py-4 text-left font-semibold">Course Code</th>
+                <th class="px-4 py-4 text-left font-semibold">Course Title</th>
+                <th class="px-4 py-4 text-left font-semibold">Date</th>
+                <th class="px-4 py-4 text-left font-semibold">Time</th>
+                <th class="px-4 py-4 text-left font-semibold">Teacher</th>
+                <th class="px-4 py-4 text-left font-semibold">Section</th>
+                <th class="px-4 py-4 text-left font-semibold">Room</th>
+                <th class="px-4 py-4 text-center font-semibold export-hide">Remove</th>
+              </tr>
+            </thead>
+            <tbody id="addedBody"></tbody>
+          </table>
+        </div>
+
+        <div id="addedEmpty" class="mt-6 text-slate-400 text-center py-8">
+          No courses added yet. Search and add courses to build your schedule.
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= -->
+    <!-- RESULTS -->
+    <!-- ======================= -->
+    <section class="mt-10 card-glass rounded-3xl p-7 animate-fade-in" style="animation-delay: 0.3s;">
+      <div class="flex flex-wrap justify-between items-center gap-3">
+        <h2 class="text-xl font-semibold text-white flex items-center gap-2">
+          <span>📋</span> Results
+        </h2>
+        <button id="addAllBtn" disabled class="btn-primary px-6 py-2.5 rounded-xl font-medium text-white shadow-lg disabled:opacity-50 disabled:cursor-not-allowed">
+          ➕ Add All
+        </button>
+      </div>
+
+      <div class="mt-6 overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="text-slate-300">
+            <tr class="border-b-2 border-white/20">
+              <th class="px-4 py-4 text-left font-semibold">Course Code</th>
+              <th class="px-4 py-4 text-left font-semibold">Course Title</th>
+              <th class="px-4 py-4 text-left font-semibold">Date</th>
+              <th class="px-4 py-4 text-left font-semibold">Time</th>
+              <th class="px-4 py-4 text-left font-semibold">Teacher</th>
+              <th class="px-4 py-4 text-left font-semibold">Section</th>
+              <th class="px-4 py-4 text-left font-semibold">Room</th>
+              <th class="px-4 py-4 text-center font-semibold">Add</th>
+            </tr>
+          </thead>
+          <tbody id="resultsBody"></tbody>
+        </table>
+      </div>
+
+      <div id="emptyState" class="mt-6 text-slate-400 text-center py-8">
+        Upload file and search to see results.
+      </div>
+    </section>
+  </div>
+
+  <script>
+    let rows = [];
+    let addedMap = new Map();
+    let lastResults = [];
+
+    const fileInput = document.getElementById("fileInput");
+    const fileName = document.getElementById("fileName");
+    const statusText = document.getElementById("statusText");
+    const searchInput = document.getElementById("searchInput");
+    const rowsCount = document.getElementById("rowsCount");
+    const resultsBody = document.getElementById("resultsBody");
+    const addedBody = document.getElementById("addedBody");
+    const addedEmpty = document.getElementById("addedEmpty");
+    const clearBtn = document.getElementById("clearBtn");
+
+    const clearAddedBtn = document.getElementById("clearAddedBtn");
+    const downloadJpgBtn = document.getElementById("downloadJpgBtn");
+    const addAllBtn = document.getElementById("addAllBtn");
+
+    const captureBlock = document.getElementById("captureBlock");
+
+    function normalize(s) {
+      return String(s || "").toLowerCase().trim();
+    }
+
+    function rowKey(r) {
+      return [
+        r.courseCode,
+        r.courseTitle,
+        r.examDate,
+        r.examTime,
+        r.teacher,
+        r.section,
+        r.room
+      ].map(v => String(v ?? "").trim().toLowerCase()).join("|");
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+    function escapeAttr(str) {
+      return String(str ?? "").replaceAll("\\", "\\\\").replaceAll("'", "\\'");
+    }
+
+    // Globals for inline onclick
+    window.removeAdded = function(k) {
+      addedMap.delete(k);
+      renderAdded();
+      renderResults(lastResults);
+    };
+    window.addCourse = function(k) {
+      const found = lastResults.find(r => rowKey(r) === k);
+      if (found) {
+        addedMap.set(k, found);
+        renderAdded();
+        renderResults(lastResults);
+      }
+    };
+    
+
+    function renderAdded() {
+      addedBody.innerHTML = "";
+
+      const list = Array.from(addedMap.values());
+      const isEmpty = list.length === 0;
+
+      addedEmpty.style.display = isEmpty ? "block" : "none";
+      clearAddedBtn.disabled = isEmpty;
+      downloadJpgBtn.disabled = isEmpty;
+
+      if (isEmpty) return;
+
+      for (const r of list) {
+        const k = rowKey(r);
+        const tr = document.createElement("tr");
+        tr.className = "border-b border-white/5";
+        tr.innerHTML = `
+          <td class="px-4 py-3 text-white">${escapeHtml(r.courseCode)}</td>
+          <td class="px-4 py-3 text-white">${escapeHtml(r.courseTitle)}</td>
+          <td class="px-4 py-3 text-white">${escapeHtml(r.examDate)}</td>
+          <td class="px-4 py-3 text-white">${escapeHtml(r.examTime)}</td>
+          <td class="px-4 py-3 text-white">${escapeHtml(r.teacher)}</td>
+          <td class="px-4 py-3 text-white">${escapeHtml(r.section)}</td>
+          <td class="px-4 py-3 text-white">${escapeHtml(r.room)}</td>
+          <td class="px-4 py-3 text-center export-hide">
+            <button onclick="removeAdded('${escapeAttr(k)}')"
+              class="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-rose-500 shadow">
+              Remove
+            </button>
+          </td>
+        `;
+        addedBody.appendChild(tr);
+      }
+    }
+
+    function renderResults(matches) {
+      lastResults = matches;
+      resultsBody.innerHTML = "";
+
+      const emptyState = document.getElementById("emptyState");
+      const isEmpty = matches.length === 0;
+      emptyState.style.display = isEmpty ? "block" : "none";
+      addAllBtn.disabled = isEmpty;
+
+      if (isEmpty) return;
+
+      for (const r of matches) {
+        const k = rowKey(r);
+        const isAdded = addedMap.has(k);
+
+        const tr = document.createElement("tr");
+        tr.className = "border-b border-white/5";
+        tr.innerHTML = `
+          <td class="px-4 py-3 text-white">${escapeHtml(r.courseCode)}</td>
+          <td class="px-4 py-3 text-white">${escapeHtml(r.courseTitle)}</td>
+          <td class="px-4 py-3 text-white">${escapeHtml(r.examDate)}</td>
+          <td class="px-4 py-3 text-white">${escapeHtml(r.examTime)}</td>
+          <td class="px-4 py-3 text-white">${escapeHtml(r.teacher)}</td>
+          <td class="px-4 py-3 text-white">${escapeHtml(r.section)}</td>
+          <td class="px-4 py-3 text-white">${escapeHtml(r.room)}</td>
+          <td class="px-4 py-3 text-center">
+            ${isAdded
+              ? `<span class="text-emerald-400 text-xs font-medium">✓ Added</span>`
+              : `<button onclick="addCourse('${escapeAttr(k)}')"
+                  class="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-500 shadow">
+                  Add
+                 </button>`
+            }
+          </td>
+        `;
+        resultsBody.appendChild(tr);
+      }
+    }
+
+    searchInput.addEventListener("input", () => {
+      const q = normalize(searchInput.value);
+      if (!q) {
+        renderResults([]);
+        return;
+      }
+
+      const matches = rows.filter(r =>
+        normalize(r.courseCode).includes(q) ||
+        normalize(r.courseTitle).includes(q)
+      );
+      renderResults(matches);
+    });
+
+    clearBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      renderResults([]);
+    });
+
+    clearAddedBtn.addEventListener("click", () => {
+      if (addedMap.size === 0) return;
+      if (!confirm("Clear all added courses?")) return;
+      addedMap.clear();
+      renderAdded();
+      renderResults(lastResults);
+    });
+
+    addAllBtn.addEventListener("click", () => {
+      if (lastResults.length === 0) return;
+      for (const r of lastResults) {
+        addedMap.set(rowKey(r), r);
+      }
+      renderAdded();
+      renderResults(lastResults);
+    });
+
+    downloadJpgBtn.addEventListener("click", async () => {
+      if (addedMap.size === 0) return;
+
+      document.body.classList.add("exporting");
+
+      try {
+        const canvas = await html2canvas(captureBlock, {
+          backgroundColor: "#0f172a",
+          scale: 2
+        });
+        const link = document.createElement("a");
+        link.download = "exam-schedule.jpg";
+        link.href = canvas.toDataURL("image/jpeg", 0.95);
+        link.click();
+      } catch (err) {
+        console.error(err);
+        alert("Failed to generate JPG");
+      } finally {
+        document.body.classList.remove("exporting");
+      }
+    });
+
+    fileInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      fileName.textContent = file.name;
+      statusText.textContent = "Reading file…";
+      statusText.classList.add("status-pulse");
+
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        try {
+          const data = new Uint8Array(evt.target.result);
+          const workbook = XLSX.read(data, { type: "array" });
+          const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+          const json = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
+
+          rows = json.map(r => ({
+            courseCode: r["Course Code"] ?? "",
+            courseTitle: r["Course Title"] ?? "",
+            examDate: r["Exam Date"] ?? "",
+            examTime: r["Exam Time"] ?? "",
+            teacher: r["Teacher"] ?? "",
+            section: r["Section"] ?? "",
+            room: r["Room"] ?? ""
+          }));
+
+          rowsCount.textContent = rows.length;
+          statusText.textContent = `✅ Loaded ${rows.length} rows`;
+          statusText.classList.remove("status-pulse");
+          searchInput.disabled = false;
+          clearBtn.disabled = false;
+        } catch (err) {
+          console.error(err);
+          statusText.textContent = "❌ Error reading file";
+          statusText.classList.remove("status-pulse");
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    });
+
+    // =====================
+    // Theme Toggle - Blue Style
+    // =====================
+    const lightIcon = document.getElementById("lightIcon");
+    const darkIcon = document.getElementById("darkIcon");
+
+    let isDark = true;
+
+    function updateTheme() {
+      if (isDark) {
+        document.body.classList.remove("light");
+        darkIcon.style.background = "#3b82f6";
+        darkIcon.style.color = "white";
+        darkIcon.style.boxShadow = "0 2px 8px rgba(59, 130, 246, 0.3)";
+        lightIcon.style.background = "white";
+        lightIcon.style.color = "#64748b";
+        lightIcon.style.boxShadow = "none";
+      } else {
+        document.body.classList.add("light");
+        lightIcon.style.background = "#3b82f6";
+        lightIcon.style.color = "white";
+        lightIcon.style.boxShadow = "0 2px 8px rgba(59, 130, 246, 0.3)";
+        darkIcon.style.background = "white";
+        darkIcon.style.color = "#64748b";
+        darkIcon.style.boxShadow = "none";
+      }
+    }
+
+    lightIcon.addEventListener("click", () => {
+      isDark = false;
+      updateTheme();
+    });
+
+    darkIcon.addEventListener("click", () => {
+      isDark = true;
+      updateTheme();
+    });
+
+    // Initialize theme
+    updateTheme();
+  </script>
+</body>
+</html>
